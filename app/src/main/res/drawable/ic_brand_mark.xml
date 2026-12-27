@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Wada Slate ground -->
+    <path
+        android:fillColor="#1B3644"
+        android:pathData="M0,0 H48 V48 H0 Z" />
+
+    <!-- Paper cask silhouette -->
+    <path
+        android:fillColor="#F6EBDD"
+        android:pathData="M16,9 L32,9 C36,16 36,32 32,39 L16,39 C12,32 12,16 16,9 Z" />
+
+    <!-- Hoops cut out to the slate ground -->
+    <path
+        android:fillColor="#1B3644"
+        android:pathData="M10,16 H38 V19.5 H10 Z" />
+    <path
+        android:fillColor="#1B3644"
+        android:pathData="M10,28.5 H38 V32 H10 Z" />
+
+    <!-- Golden bung -->
+    <path
+        android:fillColor="#FA9442"
+        android:pathData="M21.2,24a2.8,2.8 0,1 0,5.6 0a2.8,2.8 0,1 0,-5.6 0z" />
+</vector>

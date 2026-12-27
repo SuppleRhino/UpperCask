@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Paper cask silhouette, kept inside the 66dp adaptive-icon safe zone -->
+    <path
+        android:fillColor="#F6EBDD"
+        android:pathData="M40,28 L68,28 C75,39 75,69 68,80 L40,80 C33,69 33,39 40,28 Z" />
+
+    <!-- Hoops cut out to the slate ground -->
+    <path
+        android:fillColor="#1B3644"
+        android:pathData="M27,40 H81 V46 H27 Z" />
+    <path
+        android:fillColor="#1B3644"
+        android:pathData="M27,62 H81 V68 H27 Z" />
+
+    <!-- Golden bung -->
+    <path
+        android:fillColor="#FA9442"
+        android:pathData="M48.5,54a5.5,5.5 0,1 0,11 0a5.5,5.5 0,1 0,-11 0z" />
+</vector>
