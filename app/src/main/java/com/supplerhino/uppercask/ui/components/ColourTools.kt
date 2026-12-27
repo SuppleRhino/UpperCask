@@ -53,9 +53,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.supplerhino.uppercask.data.colourLabel
-import com.supplerhino.uppercask.ui.theme.Archivo
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
-import com.supplerhino.uppercask.ui.theme.SpaceMono
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
 import kotlin.math.roundToInt
 
 /**
@@ -101,7 +101,7 @@ fun ColourSwatch(
 
 /**
  * Horizontal slider whose track is the whiskey colour spectrum itself. Taps and drags
- * move a rectangular Bauhaus handle; accessible progress actions are exposed too.
+ * move a rectangular label-tab handle; accessible progress actions are exposed too.
  */
 @Composable
 fun ColourGradientSlider(
@@ -206,9 +206,9 @@ fun ColourGradientSlider(
     }
 }
 
-private val DialogInk = Color(0xFF1B3644)   // Wada Slate Color
-private val DialogCream = Color(0xFFF6EBDD)
-private val DialogSun = Color(0xFFFA9442)   // Wada Golden Yellow
+private val DialogInk = Color(0xFF1A0F08)   // deep charred oak
+private val DialogCream = Color(0xFFF6E8CC)
+private val DialogSun = Color(0xFFE9C17E)   // burnished copper
 
 /**
  * Full-screen flat colour field to hold beside a real glass, with a live slider so the
@@ -259,7 +259,7 @@ fun ColourCompareDialog(
                     Text(
                         text = "COLOUR MATCH",
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontFamily = Archivo,
+                            fontFamily = AlegreyaSans,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp,
                         ),
@@ -267,7 +267,7 @@ fun ColourCompareDialog(
                     )
                     Text(
                         text = "Hold beside your glass",
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = Archivo),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = AlegreyaSans),
                         color = DialogCream.copy(alpha = 0.65f),
                     )
                 }
@@ -275,7 +275,7 @@ fun ColourCompareDialog(
                     Text(
                         text = "USE COLOUR",
                         style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = Archivo,
+                            fontFamily = AlegreyaSans,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
                         ),
@@ -300,12 +300,12 @@ fun ColourCompareDialog(
                 ) {
                     Text(
                         text = colourLabel(colour).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Bold),
                         color = DialogSun,
                     )
                     Text(
                         text = "  ${colour.toString().padStart(2, '0')}/100",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Normal),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Normal),
                         color = DialogCream,
                     )
                 }
@@ -319,13 +319,13 @@ fun ColourCompareDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "MATCH THE SHADE",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Bold),
                         color = DialogCream.copy(alpha = 0.65f),
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = colourLabel(colour).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Bold),
                         color = DialogSun,
                     )
                 }
@@ -341,13 +341,13 @@ fun ColourCompareDialog(
                 Row {
                     Text(
                         text = "CLEAR",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Normal),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Normal),
                         color = DialogCream.copy(alpha = 0.6f),
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = "DARK",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SpaceMono, fontWeight = FontWeight.Normal),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Normal),
                         color = DialogCream.copy(alpha = 0.6f),
                     )
                 }

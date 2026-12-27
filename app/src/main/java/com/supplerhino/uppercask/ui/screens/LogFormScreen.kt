@@ -95,7 +95,7 @@ import com.supplerhino.uppercask.ui.components.SecondaryButton
 import com.supplerhino.uppercask.ui.components.SquareIconButton
 import com.supplerhino.uppercask.ui.components.WhiskeyImage
 import com.supplerhino.uppercask.ui.components.numericKeyboard
-import com.supplerhino.uppercask.ui.theme.Archivo
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -381,7 +381,7 @@ fun LogFormScreen(
                 Text(
                     text = "Only brand, name, type and rating are required. Leave out anything you don't know.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = c.inkMuted,
+                    color = c.onWood,
                 )
             }
 
@@ -412,7 +412,7 @@ fun LogFormScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(c.sun)
+                                            .background(c.brass)
                                             .border(2.dp, c.ink),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center,
@@ -420,14 +420,14 @@ fun LogFormScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.AddAPhoto,
                                             contentDescription = null,
-                                            tint = c.onSun,
+                                            tint = c.onBrass,
                                             modifier = Modifier.size(30.dp),
                                         )
                                         Spacer(Modifier.height(6.dp))
                                         Text(
                                             text = "NO PHOTO",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
-                                            color = c.onSun,
+                                            color = c.onBrass,
                                         )
                                     }
                                 }
@@ -482,18 +482,18 @@ fun LogFormScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.Delete,
                                             contentDescription = null,
-                                            tint = c.rust,
+                                            tint = c.wax,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             text = "REMOVE",
                                             style = MaterialTheme.typography.labelMedium.copy(
-                                                fontFamily = Archivo,
+                                                fontFamily = AlegreyaSans,
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.6.sp,
                                             ),
-                                            color = c.rust,
+                                            color = c.wax,
                                         )
                                     }
                                 }
@@ -504,7 +504,7 @@ fun LogFormScreen(
                             Text(
                                 text = photoError.orEmpty(),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.rust,
+                                color = c.wax,
                             )
                         }
 
@@ -550,7 +550,7 @@ fun LogFormScreen(
                             Text(
                                 text = "Pick a type: Single Malt, Blend, Bourbon, Rye or Other.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.rust,
+                                color = c.wax,
                             )
                         }
                         Spacer(Modifier.height(16.dp))
@@ -909,8 +909,8 @@ fun LogFormScreen(
                                 icon = Icons.Rounded.Add,
                                 contentDescription = "Increase rating by 0.1",
                                 onClick = { rating = snapToTenth(rating + 0.1) },
-                                background = c.sun,
-                                tint = c.onSun,
+                                background = c.brass,
+                                tint = c.onBrass,
                             )
                         }
                         if (ratingError) {
@@ -918,7 +918,7 @@ fun LogFormScreen(
                             Text(
                                 text = "Drag the slider, or tap + to rate from 0.1 to 10.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.rust,
+                                color = c.wax,
                             )
                         }
                     }
@@ -946,7 +946,7 @@ fun LogFormScreen(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RectangleShape,
-                            color = if (isFavourite) c.sun else c.canvas,
+                            color = if (isFavourite) c.brass else c.canvas,
                             border = androidx.compose.foundation.BorderStroke(2.dp, c.ink),
                         ) {
                             Row(
@@ -957,16 +957,16 @@ fun LogFormScreen(
                                     Text(
                                         text = "FAVOURITE",
                                         style = MaterialTheme.typography.titleSmall.copy(
-                                            fontFamily = Archivo,
+                                            fontFamily = AlegreyaSans,
                                             fontWeight = FontWeight.Bold,
                                             letterSpacing = 0.4.sp,
                                         ),
-                                        color = if (isFavourite) c.onSun else c.ink,
+                                        color = if (isFavourite) c.onBrass else c.ink,
                                     )
                                     Text(
                                         text = if (isFavourite) "Marked as a favourite." else "Keep this one close.",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (isFavourite) c.onSun.copy(alpha = 0.8f) else c.inkMuted,
+                                        color = if (isFavourite) c.onBrass.copy(alpha = 0.8f) else c.inkMuted,
                                     )
                                 }
                                 LedgerToggle(
@@ -981,8 +981,9 @@ fun LogFormScreen(
         }
 
         // Sticky save bar
-        Column(modifier = Modifier.fillMaxWidth().background(c.canvas)) {
-            Rule(color = c.ink)
+        Column(modifier = Modifier.fillMaxWidth().background(c.panel)) {
+            Rule(color = c.brass, thickness = 2.dp)
+            Rule(color = c.ink.copy(alpha = 0.35f))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -995,7 +996,7 @@ fun LogFormScreen(
                             fontWeight = FontWeight.Normal,
                             lineHeight = 16.sp,
                         ),
-                        color = c.rust,
+                        color = c.wax,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp)
@@ -1047,21 +1048,21 @@ private fun FormSection(index: String, title: String) {
             Text(
                 text = index,
                 style = MaterialTheme.typography.displaySmall.copy(
-                    fontSize = 34.sp,
-                    lineHeight = 34.sp,
-                    letterSpacing = (-0.5).sp,
+                    fontSize = 30.sp,
+                    lineHeight = 32.sp,
+                    letterSpacing = 0.2.sp,
                 ),
-                color = c.rust,
+                color = c.woodAccent,
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = title.uppercase(LocalLocale.current.platformLocale),
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.ink,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                color = c.onWood,
             )
         }
         Spacer(Modifier.height(10.dp))
-        Rule(color = c.ink)
+        Rule(color = c.onWood.copy(alpha = 0.55f), thickness = 1.5.dp)
     }
 }
 
@@ -1111,7 +1112,7 @@ private fun TagPicker(
             Text(
                 text = "${selected.size} SELECTED",
                 style = MaterialTheme.typography.labelSmall,
-                color = c.rust,
+                color = c.wax,
             )
         }
     }

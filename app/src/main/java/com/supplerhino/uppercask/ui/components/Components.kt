@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -53,10 +55,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -68,6 +75,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -81,20 +89,126 @@ import com.supplerhino.uppercask.R
 import com.supplerhino.uppercask.data.PhotoStore
 import com.supplerhino.uppercask.data.WhiskeyType
 import com.supplerhino.uppercask.data.formatScore
-import com.supplerhino.uppercask.ui.theme.Archivo
-import com.supplerhino.uppercask.ui.theme.ArchivoBlack
+import com.supplerhino.uppercask.ui.theme.Alegreya
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
+import com.supplerhino.uppercask.ui.theme.GrandHotel
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
+import com.supplerhino.uppercask.ui.theme.Rye
 import java.util.Locale
 
 // -----------------------------------------------------------------------------
-// Rules and surfaces: sharp rectangles, 2dp ink borders, hard offset shadows
+// Shared shapes: ticket-cut buttons and chips, softly rounded label panels
+// -----------------------------------------------------------------------------
+
+val ButtonCutShape = CutCornerShape(topStart = 10.dp, bottomEnd = 10.dp)
+val ChipCutShape = CutCornerShape(topStart = 6.dp, bottomEnd = 6.dp)
+val StampCutShape = CutCornerShape(topStart = 4.dp, bottomEnd = 4.dp)
+val FieldCutShape = CutCornerShape(topStart = 6.dp, bottomEnd = 6.dp)
+val PanelShape = RoundedCornerShape(4.dp)
+
+// -----------------------------------------------------------------------------
+// Logo: the UC Cask Seal
+// -----------------------------------------------------------------------------
+
+/**
+ * UpperCask's mark, drawn as a vector so it stays crisp at every size.
+ *
+ *  - U: two uprights joined by a rounded bowl — the letter U and a tasting glass.
+ *  - C: an open copper arc wrapped around the U like a cask hoop.
+ *  - Drop: a single amber drop of whiskey resting in the bowl of the U.
+ *
+ * The default palette is the Slate seal used in the header and launcher. Pass
+ * other colour sets for the wax stamp (see [LedgerToggle]).
+ */
+@Composable
+fun CaskSeal(
+    modifier: Modifier = Modifier,
+    size: Dp = 42.dp,
+    sealColor: Color = Color(0xFF1B3644),
+    ringColor: Color = Color(0xFFD8A25C),
+    uColor: Color = Color(0xFFF6EBDD),
+    cColor: Color = Color(0xFFD8A25C),
+    dropColor: Color = Color(0xFFD8A25C),
+    contentDescription: String? = "UpperCask cask seal",
+) {
+    val semanticsModifier = if (contentDescription != null) {
+        Modifier.semantics { this.contentDescription = contentDescription }
+    } else {
+        Modifier
+    }
+    Canvas(modifier = modifier.size(size).then(semanticsModifier)) {
+        val s = this.size.minDimension / 120f
+        fun o(x: Float, y: Float) = Offset(x * s, y * s)
+        val center = o(60f, 60f)
+
+        drawCircle(color = sealColor, radius = 58f * s, center = center)
+        drawCircle(color = ringColor, radius = 53f * s, center = center, style = Stroke(width = 2.4f * s))
+
+        // U — glass bowl
+        val u = Path().apply {
+            moveTo(38f * s, 31f * s)
+            lineTo(38f * s, 64f * s)
+            arcTo(Rect(38f * s, 52f * s, 62f * s, 76f * s), 180f, -180f, false)
+            lineTo(62f * s, 31f * s)
+        }
+        drawPath(
+            path = u,
+            color = uColor,
+            style = Stroke(width = 8.5f * s, cap = StrokeCap.Butt, join = StrokeJoin.Round),
+        )
+
+        // C — cask hoop arcing over the top, around the left and under the U
+        drawArc(
+            color = cColor,
+            startAngle = -53.13f,
+            sweepAngle = -253.74f,
+            useCenter = false,
+            topLeft = Offset(52f * s, 34f * s),
+            size = Size(40f * s, 40f * s),
+            style = Stroke(width = 7.5f * s, cap = StrokeCap.Butt),
+        )
+
+        // Whiskey drop
+        val drop = Path().apply {
+            moveTo(46f * s, 55f * s)
+            cubicTo(43.5f * s, 59f * s, 41f * s, 62.5f * s, 41f * s, 65.5f * s)
+            cubicTo(41f * s, 68.3f * s, 43.2f * s, 70.5f * s, 46f * s, 70.5f * s)
+            cubicTo(48.8f * s, 70.5f * s, 51f * s, 68.3f * s, 51f * s, 65.5f * s)
+            cubicTo(51f * s, 62.5f * s, 48.5f * s, 59f * s, 46f * s, 55f * s)
+            close()
+        }
+        drawPath(path = drop, color = dropColor)
+    }
+}
+
+@Composable
+fun WaxCaskSeal(
+    modifier: Modifier = Modifier,
+    size: Dp = 52.dp,
+    contentDescription: String? = null,
+) {
+    val c = LocalUpperCaskPalette.current
+    CaskSeal(
+        modifier = modifier,
+        size = size,
+        sealColor = c.wax,
+        ringColor = c.brass,
+        uColor = c.onWax,
+        cColor = c.onWax,
+        dropColor = c.brass,
+        contentDescription = contentDescription,
+    )
+}
+
+// -----------------------------------------------------------------------------
+// Rules and label panels
 // -----------------------------------------------------------------------------
 
 @Composable
 fun Rule(
     modifier: Modifier = Modifier,
-    color: Color = LocalUpperCaskPalette.current.ink,
-    thickness: Dp = 2.dp,
+    color: Color = LocalUpperCaskPalette.current.brass,
+    thickness: Dp = 1.dp,
 ) {
     Box(
         modifier = modifier
@@ -104,9 +218,28 @@ fun Rule(
     )
 }
 
+/** Hairline brass rule with a small diamond at its centre, like a label ornament. */
+@Composable
+fun OrnamentRule(
+    modifier: Modifier = Modifier,
+    color: Color = LocalUpperCaskPalette.current.brass,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f).height(1.dp).background(color))
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .size(5.dp)
+                .background(color)
+                .then(Modifier),
+        )
+        Box(modifier = Modifier.weight(1f).height(1.dp).background(color))
+    }
+}
+
 /**
- * The basic building block of UpperCask: a square-cornered panel with a 2dp ink border
- * and an optional hard shadow, like a printed flash card laid on the page.
+ * Heritage label panel: a softly rounded sheet with an ink border, an inner brass
+ * hairline frame, tiny corner ornaments and a hard offset shadow.
  */
 @Composable
 fun LedgerPanel(
@@ -118,97 +251,184 @@ fun LedgerPanel(
 ) {
     val c = LocalUpperCaskPalette.current
     val offset = if (shadow) 5.dp else 0.dp
-    Box(
-        modifier = modifier.padding(end = offset, bottom = offset),
-    ) {
+    val framedContent: @Composable () -> Unit = {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            content()
+            // Inner frame sits at a 5dp inset, outside the 14-16dp content padding.
+            Canvas(modifier = Modifier.matchParentSize()) {
+                // Faint paper fibres so the label stock reads as stock, not flat fill.
+                val fibre = c.ink.copy(alpha = 0.035f)
+                var fy = 7.dp.toPx()
+                var row = 0
+                while (fy < size.height) {
+                    drawLine(
+                        color = fibre,
+                        start = Offset(0f, fy),
+                        end = Offset(size.width, fy + ((row % 3) - 1) * 0.8f),
+                        strokeWidth = 0.7.dp.toPx(),
+                    )
+                    fy += 5.5.dp.toPx()
+                    row++
+                }
+                // Inner brass rule, inset from the ink border, plus stamped corner pips.
+                val inset = 5.dp.toPx()
+                val stroke = 1.dp.toPx()
+                drawRect(
+                    color = c.brass.copy(alpha = 0.62f),
+                    topLeft = Offset(inset, inset),
+                    size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                    style = Stroke(width = stroke),
+                )
+                val ornament = 2.2.dp.toPx()
+                val points = listOf(
+                    Offset(inset, inset),
+                    Offset(size.width - inset, inset),
+                    Offset(inset, size.height - inset),
+                    Offset(size.width - inset, size.height - inset),
+                )
+                points.forEach { p ->
+                    val path = Path().apply {
+                        moveTo(p.x, p.y - ornament)
+                        lineTo(p.x + ornament, p.y)
+                        lineTo(p.x, p.y + ornament)
+                        lineTo(p.x - ornament, p.y)
+                        close()
+                    }
+                    drawPath(path, c.brass)
+                }
+            }
+        }
+    }
+    Box(modifier = modifier.padding(end = offset, bottom = offset)) {
         if (shadow) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .offset(offset, offset)
-                    .background(c.shadow),
+                    .background(c.shadow, PanelShape),
             )
         }
         if (onClick != null) {
             Surface(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RectangleShape,
+                shape = PanelShape,
                 color = background,
-                border = BorderStroke(2.dp, c.ink),
-                content = content,
+                border = BorderStroke(1.5.dp, c.ink),
+                content = framedContent,
             )
         } else {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RectangleShape,
+                shape = PanelShape,
                 color = background,
-                border = BorderStroke(2.dp, c.ink),
-                content = content,
+                border = BorderStroke(1.5.dp, c.ink),
+                content = framedContent,
             )
         }
     }
 }
 
 // -----------------------------------------------------------------------------
-// Brand and headings
+// Brand, headings and top bar
 // -----------------------------------------------------------------------------
 
 @Composable
 fun BrandMark(
     modifier: Modifier = Modifier,
-    showWordmark: Boolean = true,
 ) {
     val c = LocalUpperCaskPalette.current
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(11.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_brand_mark),
-            contentDescription = null,
-            modifier = Modifier.size(34.dp),
-        )
-        if (showWordmark) {
+        CaskSeal(size = 44.dp)
+        Column {
             Text(
                 text = "UPPERCASK",
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = ArchivoBlack,
+                    fontFamily = Rye,
                     fontWeight = FontWeight.Normal,
-                    letterSpacing = 0.4.sp,
                     fontSize = 21.sp,
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.5.sp,
                 ),
-                color = c.ink,
+                color = c.onWood,
+                maxLines = 1,
+            )
+            Text(
+                text = "WHISKEY LEDGER",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 8.sp,
+                    lineHeight = 11.sp,
+                    letterSpacing = 2.6.sp,
+                ),
+                color = c.woodAccent,
+                maxLines = 1,
             )
         }
     }
 }
 
 /**
- * Big poster title for the three top-level screens. The optional meta line is real
- * data (counts), not a decorative eyebrow.
+ * Editorial page title: a small-caps overline, a Didone roman + italic display
+ * title, and an optional functional meta line (counts, version).
  */
 @Composable
 fun PosterTitle(
     title: String,
     modifier: Modifier = Modifier,
+    accent: String? = null,
+    overline: String? = null,
     meta: String? = null,
 ) {
     val c = LocalUpperCaskPalette.current
     Column(modifier = modifier) {
-        Text(
-            text = title.uppercase(LocalLocale.current.platformLocale),
-            style = MaterialTheme.typography.displayMedium,
-            color = c.ink,
-        )
-        if (!meta.isNullOrBlank()) {
-            Spacer(Modifier.height(6.dp))
+        if (!overline.isNullOrBlank()) {
+            SectionLabel(text = overline, color = c.woodAccent, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = meta.uppercase(LocalLocale.current.platformLocale),
-                style = MaterialTheme.typography.labelSmall,
-                color = c.inkMuted,
+                text = title,
+                style = MaterialTheme.typography.displayMedium,
+                color = c.onWood,
             )
+            if (!accent.isNullOrBlank()) {
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = accent,
+                    style = MaterialTheme.typography.displayMedium.copy(
+                        fontFamily = GrandHotel,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 40.sp,
+                        lineHeight = 44.sp,
+                        letterSpacing = 0.sp,
+                    ),
+                    color = c.woodAccent,
+                    modifier = Modifier.padding(bottom = 1.dp),
+                )
+            }
+        }
+        if (!meta.isNullOrBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.width(22.dp).height(1.5.dp).background(c.woodAccent.copy(alpha = 0.7f)))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = meta.uppercase(LocalLocale.current.platformLocale),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = AlegreyaSans,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 9.sp,
+                        letterSpacing = 1.5.sp,
+                        lineHeight = 13.sp,
+                    ),
+                    color = c.onWood,
+                )
+            }
         }
     }
 }
@@ -225,7 +445,7 @@ fun UpperCaskTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(68.dp)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -237,8 +457,13 @@ fun UpperCaskTopBar(
             Spacer(Modifier.width(12.dp))
             Text(
                 text = title.uppercase(LocalLocale.current.platformLocale),
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.ink,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    letterSpacing = 1.9.sp,
+                ),
+                color = c.onWood,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -249,7 +474,7 @@ fun UpperCaskTopBar(
                 content = actions,
             )
         }
-        Rule()
+        OrnamentRule(modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
@@ -266,10 +491,10 @@ fun SquareIconButton(
     Surface(
         onClick = onClick,
         modifier = modifier.size(48.dp),
-        shape = RectangleShape,
+        shape = ButtonCutShape,
         color = background ?: c.panel,
         contentColor = tint ?: c.ink,
-        border = BorderStroke(2.dp, c.ink),
+        border = BorderStroke(1.5.dp, c.brass),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
@@ -287,8 +512,8 @@ fun MiniIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    background: Color = LocalUpperCaskPalette.current.ink,
-    tint: Color = LocalUpperCaskPalette.current.canvas,
+    background: Color = LocalUpperCaskPalette.current.wax,
+    tint: Color = LocalUpperCaskPalette.current.onWax,
 ) {
     Box(
         modifier = modifier
@@ -299,7 +524,7 @@ fun MiniIconButton(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .background(background),
+                .background(background, StampCutShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -332,17 +557,17 @@ fun PrimaryButton(
                 modifier = Modifier
                     .matchParentSize()
                     .offset(lift, lift)
-                    .background(c.shadow),
+                    .background(c.shadow, ButtonCutShape),
             )
         }
         Surface(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxSize(),
-            shape = RectangleShape,
-            color = if (enabled) c.rust else c.panel,
-            contentColor = if (enabled) c.onRust else c.inkMuted,
-            border = BorderStroke(2.dp, if (enabled) c.ink else c.inkMuted),
+            shape = ButtonCutShape,
+            color = if (enabled) c.wax else c.panel,
+            contentColor = if (enabled) c.onWax else c.inkMuted,
+            border = BorderStroke(1.dp, if (enabled) c.brass else c.inkMuted.copy(alpha = 0.6f)),
         ) {
             Row(
                 modifier = Modifier
@@ -353,7 +578,7 @@ fun PrimaryButton(
             ) {
                 if (icon != null) {
                     Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(9.dp))
                 }
                 Text(
                     text = text.uppercase(LocalLocale.current.platformLocale),
@@ -374,24 +599,24 @@ fun SecondaryButton(
     icon: ImageVector? = null,
 ) {
     val c = LocalUpperCaskPalette.current
-    val lift = if (enabled) 4.dp else 0.dp
+    val lift = if (enabled) 3.dp else 0.dp
     Box(modifier = modifier.height(52.dp).padding(end = lift, bottom = lift)) {
         if (enabled) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .offset(lift, lift)
-                    .background(c.shadow),
+                    .background(c.shadow, ButtonCutShape),
             )
         }
         Surface(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxSize(),
-            shape = RectangleShape,
+            shape = ButtonCutShape,
             color = c.panel,
-            contentColor = if (enabled) c.ink else c.inkMuted.copy(alpha = 0.6f),
-            border = BorderStroke(2.dp, if (enabled) c.ink else c.inkMuted.copy(alpha = 0.6f)),
+            contentColor = if (enabled) c.ink else c.inkMuted.copy(alpha = 0.65f),
+            border = BorderStroke(1.5.dp, if (enabled) c.inkMuted else c.inkMuted.copy(alpha = 0.5f)),
         ) {
             Row(
                 modifier = Modifier
@@ -402,7 +627,7 @@ fun SecondaryButton(
             ) {
                 if (icon != null) {
                     Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(9.dp))
                 }
                 Text(
                     text = text.uppercase(LocalLocale.current.platformLocale),
@@ -426,31 +651,31 @@ fun LogCtaButton(
             modifier = Modifier
                 .matchParentSize()
                 .offset(3.dp, 3.dp)
-                .background(c.shadow),
+                .background(c.shadow, ButtonCutShape),
         )
         Surface(
             onClick = onClick,
             modifier = Modifier.fillMaxHeight(),
-            shape = RectangleShape,
-            color = c.rust,
-            contentColor = c.onRust,
-            border = BorderStroke(2.dp, c.ink),
+            shape = ButtonCutShape,
+            color = c.wax,
+            contentColor = c.onWax,
+            border = BorderStroke(1.dp, c.brass),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(17.dp),
                 )
                 Text(
                     text = "LOG",
-                    style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.8.sp),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.5.sp, letterSpacing = 1.6.sp),
                 )
             }
         }
@@ -461,7 +686,7 @@ fun LogCtaButton(
 // Selectable chips and data stamps
 // -----------------------------------------------------------------------------
 
-/** Square-cornered selectable option. Selected options flip to solid ink. */
+/** Cut-corner letterpress chip. Selected chips are filled with the theme's primary accent. */
 @Composable
 fun UpperCaskChip(
     text: String,
@@ -475,29 +700,29 @@ fun UpperCaskChip(
         selected = selected,
         onClick = onClick,
         modifier = modifier,
-        shape = RectangleShape,
-        color = if (selected) c.ink else c.panel,
-        contentColor = if (selected) c.canvas else c.ink,
-        border = BorderStroke(2.dp, c.ink),
+        shape = ChipCutShape,
+        color = if (selected) c.wax else c.panel,
+        contentColor = if (selected) c.onWax else c.ink,
+        border = BorderStroke(if (selected) 1.dp else 1.5.dp, if (selected) c.brass else c.inkMuted),
     ) {
         Text(
-            text = text,
+            text = text.uppercase(LocalLocale.current.platformLocale),
             style = if (compact) {
-                MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp, letterSpacing = 0.sp)
+                MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp, letterSpacing = 0.8.sp)
             } else {
-                MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp)
+                MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp, letterSpacing = 1.0.sp)
             },
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1,
             modifier = Modifier.padding(
-                horizontal = if (compact) 9.dp else 13.dp,
+                horizontal = if (compact) 9.dp else 12.dp,
                 vertical = if (compact) 6.dp else 8.dp,
             ),
         )
     }
 }
 
-/** Non-interactive ledger stamp for recorded tags (nose, flavour, cask). */
+/** Non-interactive letterpress stamp for recorded tags (nose, flavour). */
 @Composable
 fun TagStamp(
     text: String,
@@ -506,32 +731,38 @@ fun TagStamp(
     contentColor: Color? = null,
 ) {
     val c = LocalUpperCaskPalette.current
+    val fg = contentColor ?: c.ink
     Box(
         modifier = modifier
-            .background(background)
-            .border(1.5.dp, contentColor ?: c.ink)
-            .padding(horizontal = 7.dp, vertical = 4.dp),
+            .background(background, StampCutShape)
+            .border(1.dp, if (background == Color.Transparent) fg.copy(alpha = 0.7f) else fg.copy(alpha = 0.35f), StampCutShape)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
     ) {
         Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal, letterSpacing = 0.2.sp),
-            color = contentColor ?: c.ink,
+            text = text.uppercase(LocalLocale.current.platformLocale),
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontFamily = AlegreyaSans,
+                fontWeight = FontWeight.Bold,
+                fontSize = 8.5.sp,
+                letterSpacing = 0.9.sp,
+                lineHeight = 11.sp,
+            ),
+            color = fg,
             maxLines = 1,
         )
     }
 }
 
 // -----------------------------------------------------------------------------
-// Text fields: flat bordered ledger inputs
+// Text fields: label-stock inputs with cut corners
 // -----------------------------------------------------------------------------
 
 /**
- * Flat, hard-bordered text field used across UpperCask.
+ * Heritage form field used across UpperCask.
  *
- * The value-based BasicTextField overload is used deliberately: every form in the app
- * keeps its draft in saveable string state and applies its own input filters. The
- * TextFieldState API would duplicate that state inside each field; when the forms move
- * to holder-based state this is the single place to migrate.
+ * The value-based BasicTextField overload is used deliberately: every form keeps its
+ * draft in saveable string state and applies its own filters. TextFieldState would
+ * duplicate that state inside each field; this wrapper is the single place to migrate.
  */
 @Suppress("DEPRECATION")
 @Composable
@@ -550,28 +781,31 @@ fun UpperCaskTextField(
     leadingIcon: ImageVector? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
-    /** Screen-reader name when the visible label is blank (for example a search box). */
     accessibilityLabel: String? = null,
 ) {
     val c = LocalUpperCaskPalette.current
+    val errorColor = MaterialTheme.colorScheme.error
     val announcedLabel = accessibilityLabel ?: label
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    // Focus and error states change both colour and border weight, so the cue does not
-    // rely on colour alone. Labels sit outside the field, so they are exposed as its
-    // accessible name and errors as its error text.
     val borderColor = when {
-        isError -> c.rust
-        focused -> c.ink
+        isError -> errorColor
+        focused -> c.wax
         else -> c.inkMuted
     }
-    val borderWidth = if (isError || focused) 3.dp else 2.dp
+    val borderWidth = if (isError || focused) 2.dp else 1.5.dp
     Column(modifier = modifier.alpha(if (enabled) 1f else 0.6f)) {
         if (label.isNotBlank()) {
             Text(
                 text = label.uppercase(LocalLocale.current.platformLocale),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isError) c.rust else c.ink,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp,
+                    letterSpacing = 1.3.sp,
+                    lineHeight = 13.sp,
+                ),
+                color = if (isError) errorColor else c.inkMuted,
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
@@ -581,15 +815,15 @@ fun UpperCaskTextField(
             enabled = enabled,
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = c.ink,
-                fontFamily = Archivo,
-                fontSize = 16.sp,
+                fontFamily = AlegreyaSans,
+                fontSize = 15.5.sp,
                 lineHeight = 22.sp,
             ),
             keyboardOptions = keyboardOptions,
             singleLine = singleLine,
             minLines = if (singleLine) 1 else minLines,
             maxLines = maxLines,
-            cursorBrush = SolidColor(c.rust),
+            cursorBrush = SolidColor(c.wax),
             interactionSource = interaction,
             modifier = Modifier
                 .fillMaxWidth()
@@ -602,8 +836,8 @@ fun UpperCaskTextField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = if (singleLine) 48.dp else 0.dp)
-                        .background(c.panel)
-                        .border(borderWidth, borderColor)
+                        .background(c.panel, FieldCutShape)
+                        .border(borderWidth, borderColor, FieldCutShape)
                         .padding(
                             horizontal = 12.dp,
                             vertical = if (singleLine) 8.dp else 12.dp,
@@ -614,7 +848,7 @@ fun UpperCaskTextField(
                         Icon(
                             imageVector = leadingIcon,
                             contentDescription = null,
-                            tint = c.ink,
+                            tint = c.inkMuted,
                             modifier = Modifier.size(19.dp),
                         )
                         Spacer(Modifier.width(9.dp))
@@ -624,8 +858,8 @@ fun UpperCaskTextField(
                             Text(
                                 text = placeholder,
                                 style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontFamily = Archivo,
-                                    fontSize = 15.sp,
+                                    fontFamily = AlegreyaSans,
+                                    fontSize = 14.5.sp,
                                     lineHeight = 22.sp,
                                 ),
                                 color = c.inkMuted,
@@ -651,7 +885,7 @@ fun UpperCaskTextField(
             Text(
                 text = supportingText,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = if (isError) c.rust else c.inkMuted,
+                color = if (isError) errorColor else c.inkMuted,
             )
         }
     }
@@ -661,9 +895,8 @@ fun numericKeyboard(allowDecimal: Boolean = false): KeyboardOptions =
     KeyboardOptions(keyboardType = if (allowDecimal) KeyboardType.Decimal else KeyboardType.Number)
 
 /**
- * Shared Material slider wired to the modern SliderState API. Parent state stays the
- * source of truth: the effect below syncs external changes (for example restoring a
- * form draft) while dragging updates the parent through onValueChange.
+ * Shared Material slider wired to the SliderState API. Parent state stays the source
+ * of truth; the effect syncs external changes while dragging calls onValueChange.
  */
 @Composable
 fun LedgerSlider(
@@ -698,14 +931,17 @@ fun LedgerSlider(
         modifier = sliderModifier,
         enabled = enabled,
         colors = SliderDefaults.colors(
-            thumbColor = accentColor ?: c.rust,
-            activeTrackColor = accentColor ?: c.rust,
+            thumbColor = accentColor ?: c.wax,
+            activeTrackColor = accentColor ?: c.wax,
             inactiveTrackColor = inactiveColor ?: c.ink.copy(alpha = 0.18f),
         ),
     )
 }
 
-/** Square Bauhaus toggle switch: solid ink when on, outlined paper when off. */
+/**
+ * Wax-seal favourite toggle: an unsealed ghost stamp when off, a full wax seal with
+ * brass UC when on. Exposes Switch semantics and keeps a 52dp target.
+ */
 @Composable
 fun LedgerToggle(
     checked: Boolean,
@@ -714,40 +950,147 @@ fun LedgerToggle(
     contentDescription: String = "Favourite",
 ) {
     val c = LocalUpperCaskPalette.current
-    Surface(
-        selected = checked,
-        onClick = { onCheckedChange(!checked) },
+    Box(
         modifier = modifier
-            .size(width = 64.dp, height = 48.dp)
+            .size(52.dp)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onCheckedChange(!checked) }
             .semantics {
                 this.contentDescription = contentDescription
-                stateDescription = if (checked) "On" else "Off"
+                stateDescription = if (checked) "Sealed as favourite" else "Not sealed"
                 role = Role.Switch
             },
-        shape = RectangleShape,
-        color = if (checked) c.ink else c.panel,
-        border = BorderStroke(2.dp, c.ink),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
-            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .background(if (checked) c.sun else c.ink),
+        if (checked) {
+            WaxCaskSeal(size = 52.dp, contentDescription = null)
+        } else {
+            CaskSeal(
+                size = 52.dp,
+                sealColor = c.panel,
+                ringColor = c.inkMuted,
+                uColor = c.inkMuted,
+                cColor = c.inkMuted,
+                dropColor = c.inkMuted,
+                contentDescription = null,
             )
         }
     }
 }
 
 // -----------------------------------------------------------------------------
-// Ratings and data bars
+// Ratings, seals and etched data bars
 // -----------------------------------------------------------------------------
 
-/** Compact "8.7 / 10" stamp with a solid ink number block. */
+/** Round score medallion used on labels and detail pages. */
+@Composable
+fun ScoreSeal(
+    rating: Double?,
+    modifier: Modifier = Modifier,
+    size: Dp = 132.dp,
+    label: String = "RATING",
+) {
+    val c = LocalUpperCaskPalette.current
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = 2.dp.toPx()
+            val radius = this.size.minDimension / 2f - stroke
+            drawCircle(color = c.panel, radius = radius, center = center)
+            drawCircle(color = c.brass, radius = radius, center = center, style = Stroke(width = stroke))
+            drawCircle(
+                color = c.wax.copy(alpha = 0.55f),
+                radius = radius - 5.dp.toPx(),
+                center = center,
+                style = Stroke(width = 1.dp.toPx()),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = label.uppercase(LocalLocale.current.platformLocale),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 8.sp,
+                    letterSpacing = 1.4.sp,
+                    lineHeight = 11.sp,
+                ),
+                color = c.wax,
+            )
+            Text(
+                text = formatScore(rating),
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontFamily = Alegreya,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (size.value * 0.35f).sp,
+                    lineHeight = (size.value * 0.35f).sp,
+                    letterSpacing = (-0.5).sp,
+                ),
+                color = c.ink,
+            )
+            Text(
+                text = "/ 10",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 9.sp,
+                ),
+                color = c.inkMuted,
+            )
+        }
+    }
+}
+
+/** Compact seal for shelf cards and top-pour rows. */
+@Composable
+fun RatingSeal(
+    rating: Double?,
+    modifier: Modifier = Modifier,
+    size: Dp = 50.dp,
+) {
+    val c = LocalUpperCaskPalette.current
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = 1.5.dp.toPx()
+            val radius = this.size.minDimension / 2f - stroke
+            drawCircle(color = c.panel, radius = radius, center = center)
+            drawCircle(color = c.brass, radius = radius, center = center, style = Stroke(width = stroke))
+            drawCircle(
+                color = c.wax.copy(alpha = 0.45f),
+                radius = radius - 3.dp.toPx(),
+                center = center,
+                style = Stroke(width = 0.8.dp.toPx()),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = formatScore(rating),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = Alegreya,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (size.value * 0.4f).sp,
+                    lineHeight = (size.value * 0.4f).sp,
+                ),
+                color = c.ink,
+            )
+            Text(
+                text = "RATING",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 5.5.sp,
+                    letterSpacing = 0.8.sp,
+                    lineHeight = 7.sp,
+                ),
+                color = c.wax,
+            )
+        }
+    }
+}
+
+/** Compact score stamp kept for dense lists such as top pours. */
 @Composable
 fun RatingBadge(
     rating: Double,
@@ -756,28 +1099,29 @@ fun RatingBadge(
 ) {
     val c = LocalUpperCaskPalette.current
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .background(c.ink)
-                .padding(horizontal = 7.dp, vertical = 3.dp),
-        ) {
-            Text(
-                text = formatScore(rating),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                color = c.canvas,
-            )
-        }
+        Text(
+            text = formatScore(rating),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = Alegreya,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+            ),
+            color = c.ink,
+        )
         if (suffix.isNotEmpty()) {
             Text(
                 text = suffix,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Normal),
                 color = c.inkMuted,
             )
         }
     }
 }
 
-/** Square-ended progress bar. */
+/**
+ * Etched copper gauge: a paper track with a coloured fill and measuring ticks at every
+ * tenth, echoing the engraved scales on a distiller's hydrometer.
+ */
 @Composable
 fun RatingBar(
     rating: Double,
@@ -787,26 +1131,34 @@ fun RatingBar(
 ) {
     val c = LocalUpperCaskPalette.current
     val fraction = (rating / maxValue).toFloat().coerceIn(0f, 1f)
-    Box(
+    Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(14.dp)
-            .background(c.panel)
-            .border(2.dp, c.ink)
-            .padding(2.dp),
+            .height(16.dp)
+            .semantics {
+                contentDescription = "Score gauge, ${formatScore(rating)} out of ${maxValue.toInt()}"
+            },
     ) {
+        val w = size.width
+        val h = size.height
+        drawRect(color = c.canvas, size = Size(w, h))
         if (fraction > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction)
-                    .fillMaxHeight()
-                    .background(fillColor ?: c.rust),
+            drawRect(color = fillColor ?: c.wax, size = Size(w * fraction, h))
+        }
+        for (index in 1..9) {
+            val x = w * index / 10f
+            drawLine(
+                color = c.ink.copy(alpha = if (index / 10f <= fraction) 0.45f else 0.28f),
+                start = Offset(x, 0f),
+                end = Offset(x, h),
+                strokeWidth = 1.dp.toPx(),
             )
         }
+        drawRect(color = c.inkMuted, style = Stroke(width = 1.dp.toPx()))
     }
 }
 
-/** Labelled horizontal data bar for insights screens. */
+/** Labelled horizontal data bar for insights panels. */
 @Composable
 fun LedgerBar(
     label: String,
@@ -820,7 +1172,7 @@ fun LedgerBar(
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = Archivo, fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Medium),
             color = c.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -830,24 +1182,24 @@ fun LedgerBar(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(14.dp)
+                .height(12.dp)
                 .background(c.canvas)
-                .border(2.dp, c.ink)
-                .padding(2.dp),
+                .border(1.dp, c.inkMuted)
+                .padding(1.5.dp),
         ) {
             if (fraction > 0f) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(fraction.coerceIn(0f, 1f))
                         .fillMaxHeight()
-                        .background(fillColor ?: c.sun),
+                        .background(fillColor ?: c.wax),
                 )
             }
         }
         Spacer(Modifier.width(8.dp))
         Text(
             text = valueText,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = AlegreyaSans),
             color = c.ink,
             textAlign = TextAlign.End,
             modifier = Modifier.width(30.dp),
@@ -856,7 +1208,7 @@ fun LedgerBar(
 }
 
 // -----------------------------------------------------------------------------
-// Flat geometric artwork, label photos and viewers
+// Geometric artwork, label photos and viewers
 // -----------------------------------------------------------------------------
 
 data class TypePalette(
@@ -869,11 +1221,11 @@ data class TypePalette(
 fun typePalette(type: WhiskeyType): TypePalette {
     val c = LocalUpperCaskPalette.current
     return when (type) {
-        WhiskeyType.SINGLE_MALT -> TypePalette(c.teal, c.sun, c.onTeal)
-        WhiskeyType.BLEND -> TypePalette(c.sun, c.rust, c.onSun)
-        WhiskeyType.BOURBON -> TypePalette(c.rust, c.sun, c.onRust)
-        WhiskeyType.RYE -> TypePalette(c.olive, c.sun, c.onOlive)
-        WhiskeyType.OTHER -> TypePalette(c.ink, c.sun, c.canvas)
+        WhiskeyType.SINGLE_MALT -> TypePalette(c.green, c.brass, c.onGreen)
+        WhiskeyType.BLEND -> TypePalette(c.brass, c.wax, c.onBrass)
+        WhiskeyType.BOURBON -> TypePalette(c.wax, c.brass, c.onWax)
+        WhiskeyType.RYE -> TypePalette(c.olive, c.brass, c.onOlive)
+        WhiskeyType.OTHER -> TypePalette(c.ink, c.brass, c.canvas)
     }
 }
 
@@ -887,20 +1239,28 @@ fun WhiskeyArtwork(
     val c = LocalUpperCaskPalette.current
     Box(
         modifier = modifier
-            .background(palette.background)
-            .border(2.dp, c.ink),
+            .background(palette.background, RoundedCornerShape(3.dp))
+            .border(1.5.dp, c.ink, RoundedCornerShape(3.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
+            // Two label-like arcs and a block: a tiny abstract bottle label.
             drawCircle(
                 color = palette.accent,
-                radius = size.minDimension * 0.36f,
-                center = Offset(size.width * 0.86f, size.height * 0.20f),
+                radius = size.minDimension * 0.40f,
+                center = Offset(size.width * 0.88f, size.height * 0.16f),
             )
             drawRect(
                 color = palette.accent,
-                topLeft = Offset(0f, size.height * 0.78f),
-                size = Size(size.width * 0.40f, size.height * 0.22f),
+                topLeft = Offset(0f, size.height * 0.80f),
+                size = Size(size.width * 0.42f, size.height * 0.20f),
+            )
+            val lineColor = palette.glyph.copy(alpha = 0.22f)
+            drawLine(
+                color = lineColor,
+                start = Offset(size.width * 0.15f, size.height * 0.18f),
+                end = Offset(size.width * 0.15f, size.height * 0.82f),
+                strokeWidth = 1.dp.toPx(),
             )
         }
         Icon(
@@ -923,8 +1283,8 @@ fun rememberPhotoBitmap(photoName: String?, maxSizePx: Int = 1000): ImageBitmap?
 }
 
 /**
- * Shows the user's label photo when there is one, falling back to flat geometric
- * artwork in the whiskey type's colours.
+ * Shows the user's label photo when there is one, falling back to heritage-coloured
+ * geometric artwork. The image is clipped to a soft label corner and ink-framed.
  */
 @Composable
 fun WhiskeyImage(
@@ -947,8 +1307,8 @@ fun WhiskeyImage(
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = modifier
-                .clip(RectangleShape)
-                .border(2.dp, c.ink),
+                .clip(RoundedCornerShape(3.dp))
+                .border(1.5.dp, c.ink, RoundedCornerShape(3.dp)),
         )
     } else {
         WhiskeyArtwork(type = type, modifier = modifier, iconSize = iconSize)
@@ -962,6 +1322,9 @@ fun PhotoViewerDialog(
     onDismiss: () -> Unit,
 ) {
     val bitmap = rememberPhotoBitmap(photoName, 1600)
+    val slate = Color(0xFF0B1B22)
+    val cream = Color(0xFFF6EBDD)
+    val brass = Color(0xFFD8A25C)
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true),
@@ -969,7 +1332,7 @@ fun PhotoViewerDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF11100D)),
+                .background(slate),
         ) {
             if (bitmap != null) {
                 Image(
@@ -986,11 +1349,11 @@ fun PhotoViewerDialog(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
-                    .size(42.dp),
-                shape = RectangleShape,
-                color = Color(0xFF11100D),
-                contentColor = Color(0xFFFFF9EC),
-                border = BorderStroke(2.dp, Color(0xFFFFF9EC)),
+                    .size(48.dp),
+                shape = ButtonCutShape,
+                color = slate,
+                contentColor = cream,
+                border = BorderStroke(1.5.dp, brass),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1005,66 +1368,15 @@ fun PhotoViewerDialog(
 }
 
 // -----------------------------------------------------------------------------
-// Geometric tile, empty states and dialogs
+// Empty states and dialogs
 // -----------------------------------------------------------------------------
 
 @Composable
-fun GeometricTile(
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    background: Color = LocalUpperCaskPalette.current.sun,
-    accent: Color = LocalUpperCaskPalette.current.rust,
-    secondary: Color = LocalUpperCaskPalette.current.teal,
-    iconTint: Color = LocalUpperCaskPalette.current.ink,
-    iconSize: Dp = 44.dp,
-) {
-    val c = LocalUpperCaskPalette.current
-    Box(
-        modifier = modifier
-            .size(108.dp)
-            .padding(end = 5.dp, bottom = 5.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(5.dp, 5.dp)
-                .background(c.shadow),
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(background)
-                .border(2.dp, c.ink),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                drawCircle(
-                    color = accent,
-                    radius = size.minDimension * 0.30f,
-                    center = Offset(size.width * 0.88f, size.height * 0.12f),
-                )
-                drawRect(
-                    color = secondary,
-                    topLeft = Offset(0f, size.height * 0.76f),
-                    size = Size(size.width * 0.42f, size.height * 0.24f),
-                )
-            }
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(iconSize),
-            )
-        }
-    }
-}
-
-@Composable
 fun EmptyState(
-    icon: ImageVector,
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    @Suppress("UNUSED_PARAMETER") icon: ImageVector? = null,
     actionLabel: String? = null,
     actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null,
@@ -1073,32 +1385,32 @@ fun EmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 28.dp),
+            .padding(horizontal = 12.dp, vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        GeometricTile(icon = icon)
+        CaskSeal(size = 112.dp)
         Spacer(Modifier.height(24.dp))
-        Text(
-            text = title.uppercase(LocalLocale.current.platformLocale),
-            style = MaterialTheme.typography.headlineMedium,
-            color = c.ink,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
+        SectionLabel(text = title, color = c.woodAccent, modifier = Modifier.padding(bottom = 10.dp))
         Text(
             text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = c.inkMuted,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontFamily = Alegreya,
+                fontWeight = FontWeight.Medium,
+                fontStyle = FontStyle.Italic,
+                fontSize = 21.sp,
+                lineHeight = 29.sp,
+            ),
+            color = c.onWood,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 10.dp),
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(24.dp))
             PrimaryButton(
                 text = actionLabel,
                 onClick = onAction,
-                icon = actionIcon ?: Icons.Rounded.Liquor,
-                modifier = Modifier.fillMaxWidth(0.86f),
+                icon = actionIcon ?: Icons.Rounded.Add,
+                modifier = Modifier.fillMaxWidth(0.88f),
             )
         }
     }
@@ -1120,16 +1432,31 @@ fun ConfirmDialog(
         containerColor = c.panel,
         titleContentColor = c.ink,
         textContentColor = c.inkMuted,
-        shape = RectangleShape,
-        title = { Text(text = title.uppercase(LocalLocale.current.platformLocale), style = MaterialTheme.typography.headlineSmall) },
-        text = { Text(text = message, style = MaterialTheme.typography.bodyMedium) },
+        shape = CutCornerShape(topStart = 16.dp, bottomEnd = 16.dp),
+        title = {
+            Text(
+                text = title.uppercase(LocalLocale.current.platformLocale),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    letterSpacing = 1.6.sp,
+                ),
+            )
+        },
+        text = {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = AlegreyaSans),
+            )
+        },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
                     text = confirmLabel.uppercase(LocalLocale.current.platformLocale),
-                    color = if (destructive) c.rust else c.ink,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
+                    color = if (destructive) MaterialTheme.colorScheme.error else c.wax,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
                 )
             }
         },
@@ -1137,25 +1464,33 @@ fun ConfirmDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = dismissLabel.uppercase(LocalLocale.current.platformLocale),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
                     color = c.inkMuted,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.5.sp,
                 )
             }
         },
     )
 }
 
-/** Small monospaced section caption. Use sparingly: only where a label adds meaning. */
+/** Small inscriptional label used for overlines and panel captions. */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+fun SectionLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+) {
     val c = LocalUpperCaskPalette.current
     Text(
         text = text.uppercase(LocalLocale.current.platformLocale),
-        style = MaterialTheme.typography.labelSmall,
-        color = c.inkMuted,
+        style = MaterialTheme.typography.labelMedium.copy(
+            fontFamily = AlegreyaSans,
+            fontWeight = FontWeight.Bold,
+            fontSize = 9.5.sp,
+            letterSpacing = 1.8.sp,
+            lineHeight = 13.sp,
+        ),
+        color = color ?: c.wax,
         modifier = modifier,
     )
 }
-
-

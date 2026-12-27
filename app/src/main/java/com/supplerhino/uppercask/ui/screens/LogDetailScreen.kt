@@ -71,7 +71,8 @@ import com.supplerhino.uppercask.ui.components.SquareIconButton
 import com.supplerhino.uppercask.ui.components.TagStamp
 import com.supplerhino.uppercask.ui.components.WhiskeyImage
 import com.supplerhino.uppercask.ui.components.SectionLabel
-import com.supplerhino.uppercask.ui.theme.Archivo
+import com.supplerhino.uppercask.ui.theme.Alegreya
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
 
 @Composable
@@ -102,15 +103,15 @@ fun LogDetailScreen(
                         icon = if (log.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = if (log.isFavorite) "Remove from favourites" else "Add to favourites",
                         onClick = { onToggleFavorite(log.id) },
-                        background = if (log.isFavorite) c.rust else c.panel,
-                        tint = if (log.isFavorite) c.onRust else c.ink,
+                        background = if (log.isFavorite) c.wax else c.panel,
+                        tint = if (log.isFavorite) c.onWax else c.ink,
                     )
                     SquareIconButton(
                         icon = Icons.Rounded.Edit,
                         contentDescription = "Edit log",
                         onClick = { onEdit(log.id) },
-                        background = c.sun,
-                        tint = c.onSun,
+                        background = c.brass,
+                        tint = c.onBrass,
                     )
                 }
             },
@@ -176,32 +177,32 @@ fun LogDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = log.type.label.uppercase(locale),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = c.rust,
-                            )
-                            Spacer(Modifier.height(7.dp))
-                            Text(
-                                text = log.name,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = c.ink,
-                                maxLines = 4,
-                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                color = c.woodAccent,
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
+                                text = log.name,
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = c.onWood,
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
                                 text = log.brand,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = c.ink,
+                                color = c.onWood,
                             )
                             val place = listOf(log.region, log.country)
                                 .filter { it.isNotBlank() }
                                 .joinToString(", ")
                             if (place.isNotBlank()) {
-                                Spacer(Modifier.height(3.dp))
+                                Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = place,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = c.inkMuted,
+                                    color = c.onWood,
                                 )
                             }
                             if (log.isFavorite) {
@@ -210,14 +211,14 @@ fun LogDetailScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Favorite,
                                         contentDescription = null,
-                                        tint = c.rust,
+                                        tint = c.woodAccent,
                                         modifier = Modifier.size(14.dp),
                                     )
                                     Spacer(Modifier.width(5.dp))
                                     Text(
                                         text = "FAVOURITE",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = c.rust,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = c.woodAccent,
                                     )
                                 }
                             }
@@ -237,7 +238,11 @@ fun LogDetailScreen(
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     text = log.notes,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontFamily = Alegreya,
+                                        fontSize = 17.sp,
+                                        lineHeight = 26.sp,
+                                    ),
                                     color = c.ink,
                                 )
                             }
@@ -255,18 +260,18 @@ fun LogDetailScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = null,
-                                tint = c.rust,
+                                tint = c.woodAccent,
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "DELETE THIS LOG",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFamily = Archivo,
+                                    fontFamily = AlegreyaSans,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.8.sp,
                                 ),
-                                color = c.rust,
+                                color = c.woodAccent,
                             )
                         }
                     }
@@ -321,10 +326,11 @@ private fun GlassPanel(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = formatScore(log.rating),
-                    style = MaterialTheme.typography.displayLarge.copy(
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.ExtraBold,
                         fontSize = 64.sp,
                         lineHeight = 62.sp,
-                        letterSpacing = (-2).sp,
+                        letterSpacing = (-1.5).sp,
                     ),
                     color = c.ink,
                 )
@@ -337,7 +343,7 @@ private fun GlassPanel(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            RatingBar(rating = log.rating, fillColor = c.rust)
+            RatingBar(rating = log.rating, fillColor = c.wax)
 
             Spacer(Modifier.height(20.dp))
             Rule(color = c.ink)
@@ -383,8 +389,8 @@ private fun GlassPanel(
                     Surface(
                         onClick = onCompareColour,
                         shape = RectangleShape,
-                        color = c.sun,
-                        contentColor = c.onSun,
+                        color = c.brass,
+                        contentColor = c.onBrass,
                         border = BorderStroke(2.dp, c.ink),
                     ) {
                         Row(
@@ -402,7 +408,7 @@ private fun GlassPanel(
                             Text(
                                 text = if (colour == null) "ADD COLOUR" else "COMPARE",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFamily = Archivo,
+                                    fontFamily = AlegreyaSans,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.6.sp,
                                 ),
@@ -443,7 +449,7 @@ private fun GlassPanel(
                                 modifier = Modifier
                                     .fillMaxWidth((legs / 100f).coerceIn(0.02f, 1f))
                                     .fillMaxHeight()
-                                    .background(c.sun),
+                                    .background(c.brass),
                             )
                         }
                     }
@@ -492,7 +498,7 @@ private fun GlassPanel(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     log.flavourTags.forEach { tag ->
-                        TagStamp(text = tag, background = c.sun, contentColor = c.onSun)
+                        TagStamp(text = tag, background = c.brass, contentColor = c.onBrass)
                     }
                 }
             }
@@ -551,7 +557,7 @@ private fun FactsPanel(log: WhiskeyLog, currency: String) {
                     Text(
                         text = fact.value,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = Archivo,
+                            fontFamily = AlegreyaSans,
                             fontWeight = FontWeight.Medium,
                             fontSize = 15.sp,
                         ),

@@ -6,30 +6,27 @@ UpperCask is a personal whiskey ledger. Each entry records the label, what the b
 
 **Download:** [UpperCask v0.1.0 APK](https://github.com/SuppleRhino/UpperCask/releases/latest) — Android 8.0 or newer, sideload with "install unknown apps" allowed for your file manager or browser.
 
-| Shelf (paper theme) | Shelf (ink theme) |
+| Shelf (honey oak / day) | Shelf (charred oak / night) |
 | --- | --- |
-| ![UpperCask shelf in the paper theme](docs/shelf-light.png) | ![UpperCask shelf in the ink theme](docs/shelf-dark.png) |
+| ![UpperCask shelf in the honey oak theme](docs/shelf-light.png) | ![UpperCask shelf in the charred oak theme](docs/shelf-dark.png) |
 
 ## Design
 
-The interface is a mid-century **Bauhaus ledger**: flat paper and slate ink, hard 2dp rules, offset shadows, numbered form sections, heavy grotesque headlines and tabular monospace data. There are no gradients except the functional whiskey-colour scale, no rounded cards, no pill-shaped chips, decorative eyebrow labels or paragraph-long card copy.
+The interface is built like a **cooperage**: every screen sits on drawn oak staves with soft grain, knots, dark seams and burnished copper hoops top and bottom. Cream label-stock panels with ink borders, inner brass rules and stamped corner pips carry the content. Nothing important sits on a flat colour field; the only flat surfaces are functional (the full-screen colour-match surround and input wells).
 
-The palette is built on **Slate Color `#1B3644`** (colour 158) from Sanzo Wada's *A Dictionary of Color Combinations* (1933–34), using accents from documented Wada combinations that include Slate:
+- **Day — honey oak:** bright quarter-sawn oak staves (`#C99A5F`) with near-black ink (`#1C0F08`), oxblood wax accents (`#6E1D2A`) and bottle-green labels.
+- **Night — charred oak:** toasted dark staves (`#24160D`) with cream ink (`#F6E8CC`) and the same paper labels, now accented with copper (`#D9A45A`).
+- **Grain is kept quiet on purpose:** few, low-alpha grain lines, softened seams and faint knots, so text on the wood (brand mark, page titles, section headings) stays easy to read. Form fields are cream paper, not transparent wood, and long copy always sits on a label panel.
+- **Type is borrowed from real whiskey labels:** **Rye** woodtype for the wordmark and page titles, **Alegreya** old-style serif for bottle names, scores and headings, **Alegreya Sans** letterspaced small caps for facts, buttons and navigation, **Grand Hotel** sign-painter script for short tasting-note quotes, and **Mrs Saint Delafield** for the taster's signature in Settings.
+- **UC Cask Seal:** the U is a dram-glass bowl, the C is a copper cask hoop arcing around it, and a copper drop of whiskey rests inside, enclosed by a seal ring. The same mark is the in-app brand stamp, loading mark and adaptive launcher icon (with a monochrome variant).
 
-| Role | Colour | Source |
-| --- | --- | --- |
-| Ink / base | `#1B3644` Slate Color | Wada 158 |
-| Action & error (paper theme) | `#A93400` Burnt Sienna | Wada 20, combo 263 |
-| Sun blocks (paper theme) | `#FA9442` Golden Yellow | Wada 48, combo 140 |
-| Teal family | `#0B5C6C` (darkened for text contrast) | derived from Antwarp Blue `#008AA1`, Wada 123, combo 140 |
-| Olive | `#58771E` Olive Green | Wada 80, combo 243 |
-| Paper canvas | `#F2E9D8` | tinted from Ivory Buff `#EBD999`, Wada 42, combo 243 |
-| Warm shadow (ink theme) | `#D99E73` Ochraceous Salmon | Wada 50, combo 296 |
-| Sun blocks (ink theme) | `#FFB852` Cream Yellow | Wada 47, combo 329 |
+Sample boards and type specimens are kept in [`docs/concepts/`](docs/concepts/):
 
-Both themes are checked automatically: `PaletteContrastTest` asserts WCAG AA (4.5:1) for every text/background pair the UI uses, including Material's snackbar, buttons and error colours.
+![Cooperage concept board](docs/concepts/cooperage-concept.png)
 
-The logo is deliberately simple: a paper cask silhouette with two hoops cut back to the slate ground and a golden bung. It is reused as the adaptive launcher icon, brand mark, loading screen and about mark.
+![Whiskey typeface specimens](docs/concepts/type-specimens.png)
+
+Both themes are checked automatically: `PaletteContrastTest` asserts WCAG AA (4.5:1) for every text/background pair the UI uses, including text on oak/charred wood (`onWood`, `woodAccent`), text on label panels, Material buttons and errors.
 
 ## The log flow
 
@@ -56,7 +53,7 @@ Only four things are required, marked with `*` in the form: **brand name, whiske
 - **Shelf** — count/score masthead, search, filter by favourites or style, log cards with label photo or geometric type artwork, price and colour.
 - **Log detail** — large label photo (tap for full-screen viewer), rating, colour and legs (with full-screen compare/add colour), nose and flavour stamps, notes, facts table, delete.
 - **Insights** — colour-block stat board, top pours, rating distribution, flavour map, style and origin breakdown.
-- **Settings** — taster name, currency, System/Light/Dark appearance, backup export/import, erase library. Settings sections are editorial rules rather than a stack of cards.
+- **Settings** — taster name, currency, System/Light/Dark appearance, backup export/import, erase library. Each settings group sits on its own label panel; the saved taster name appears as a signature.
 
 ## Data and backups
 
@@ -122,8 +119,8 @@ app/src/main/java/com/supplerhino/uppercask/
     PhotoStore.kt               photo picker import, JPEG downscale, LRU cache
   ui/
     UpperCaskRoot.kt            navigation, bottom ledger bar, dialogs, snackbar
-    theme/                      Wada palette, typography, shapes
-    components/                 panels, buttons, fields, colour tools, rating, logo helpers
+    theme/                      cooperage palette, label typography, shapes
+    components/                 wood backdrop, label panels, buttons, fields, colour tools, rating, UC Cask Seal
     screens/                    Shelf, LogDetail, LogForm, Insights, Settings
 app/src/test/...                JVM unit tests
 licenses/                       OFL texts for the bundled fonts
@@ -131,7 +128,6 @@ licenses/                       OFL texts for the bundled fonts
 
 ## Credits and licences
 
-- [Sanzo Wada — A Dictionary of Color Combinations](https://sanzo-wada.dmbk.io/) (data from the public site) for the colour system and the 13 documented combinations containing Slate Color.
-- **Archivo Black**, **Archivo** and **Space Mono** are bundled under the SIL Open Font License; licence texts are in `licenses/`.
+- **Rye**, **Alegreya**, **Alegreya Sans**, **Grand Hotel** and **Mrs Saint Delafield** are bundled under the SIL Open Font License; licence texts are in `licenses/`. Type specimens and the cooperage concept board were researched from public Scotch, Irish and bourbon label typography (Macallan, Lagavulin, Talisker, Redbreast, Bushmills, Maker's Mark, Bulleit, Jameson) as inspiration only — no brand assets or logos are copied.
 - Material Symbols / Material 3 Compose components (Apache 2.0) for icons and base controls.
 - UpperCask is a personal project; whiskey names and labels are the property of their respective owners.

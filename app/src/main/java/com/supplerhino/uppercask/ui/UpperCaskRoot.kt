@@ -63,14 +63,15 @@ import com.supplerhino.uppercask.data.ThemeMode
 import com.supplerhino.uppercask.data.formatExportedAt
 import com.supplerhino.uppercask.ui.components.ConfirmDialog
 import com.supplerhino.uppercask.ui.components.Rule
+import com.supplerhino.uppercask.ui.components.WoodBackground
 import com.supplerhino.uppercask.ui.screens.InsightsScreen
 import com.supplerhino.uppercask.ui.screens.LogDetailScreen
 import com.supplerhino.uppercask.ui.screens.LogFormScreen
 import com.supplerhino.uppercask.ui.screens.SettingsScreen
 import com.supplerhino.uppercask.ui.screens.ShelfScreen
-import com.supplerhino.uppercask.ui.theme.Archivo
-import com.supplerhino.uppercask.ui.theme.ArchivoBlack
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
+import com.supplerhino.uppercask.ui.theme.Rye
 import com.supplerhino.uppercask.ui.theme.UpperCaskTheme
 
 object Routes {
@@ -137,18 +138,20 @@ private fun MainScaffold(
     val currentRoute = backStackEntry?.destination?.route
     val data = uiState.data
 
-    Scaffold(
-        containerColor = c.canvas,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        bottomBar = {
-            if (currentRoute != null && currentRoute in Routes.topLevel) {
-                BottomLedgerBar(
-                    currentRoute = currentRoute,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
-                )
-            }
-        },
-    ) { innerPadding ->
+    Box(modifier = Modifier.fillMaxSize()) {
+        WoodBackground(modifier = Modifier.matchParentSize())
+        Scaffold(
+            containerColor = Color.Transparent,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            bottomBar = {
+                if (currentRoute != null && currentRoute in Routes.topLevel) {
+                    BottomLedgerBar(
+                        currentRoute = currentRoute,
+                        onNavigate = { route -> navController.navigateTopLevel(route) },
+                    )
+                }
+            },
+        ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Routes.SHELF,
@@ -220,6 +223,7 @@ private fun MainScaffold(
                 )
             }
         }
+        }
     }
 }
 
@@ -257,15 +261,17 @@ private fun BottomLedgerBar(
     )
     Surface(color = c.panel) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Rule(color = c.ink)
-            Row(modifier = Modifier.fillMaxWidth().height(64.dp)) {
+            Rule(color = c.brass, thickness = 2.dp)
+            Rule(color = c.ink.copy(alpha = 0.35f), thickness = 1.dp)
+            Row(modifier = Modifier.fillMaxWidth().height(66.dp)) {
                 destinations.forEachIndexed { index, destination ->
                     if (index > 0) {
                         Box(
                             modifier = Modifier
-                                .width(2.dp)
+                                .width(1.dp)
                                 .fillMaxHeight()
-                                .background(c.ink),
+                                .padding(vertical = 10.dp)
+                                .background(c.brass.copy(alpha = 0.7f)),
                         )
                     }
                     val selected = currentRoute == destination.route
@@ -273,7 +279,7 @@ private fun BottomLedgerBar(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .background(if (selected) c.sun else c.panel)
+                            .background(if (selected) c.wax else c.panel)
                             .selectable(
                                 selected = selected,
                                 role = Role.Tab,
@@ -290,18 +296,18 @@ private fun BottomLedgerBar(
                             Icon(
                                 imageVector = destination.icon,
                                 contentDescription = null,
-                                tint = if (selected) c.onSun else c.ink,
+                                tint = if (selected) c.onWax else c.ink,
                                 modifier = Modifier.size(20.dp),
                             )
                             Text(
                                 text = destination.label.uppercase(),
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFamily = Archivo,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.7.sp,
-                                    fontSize = 12.sp,
+                                    fontFamily = AlegreyaSans,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 1.1.sp,
+                                    fontSize = 11.5.sp,
                                 ),
-                                color = if (selected) c.onSun else c.ink,
+                                color = if (selected) c.onWax else c.ink,
                             )
                         }
                     }
@@ -342,7 +348,7 @@ private fun ImportDialogs(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(
-                        color = c.rust,
+                        color = c.wax,
                         strokeWidth = 2.5.dp,
                         modifier = Modifier.size(22.dp),
                     )
@@ -401,7 +407,7 @@ private fun ImportDialogs(
                 TextButton(onClick = viewModel::dismissImportError) {
                     Text(
                         text = "OK",
-                        color = c.rust,
+                        color = c.wax,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -413,41 +419,38 @@ private fun ImportDialogs(
 /** Branded launch screen while the private library is read from disk. */
 @Composable
 private fun LoadingScreen() {
-    val slate = Color(0xFF1B3644)
-    val paper = Color(0xFFF3EBDD)
-    val sun = Color(0xFFFA9442)
+    val c = LocalUpperCaskPalette.current
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(slate),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
+        WoodBackground(modifier = Modifier.matchParentSize())
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            androidx.compose.foundation.Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = null,
-                modifier = Modifier.size(132.dp),
-            )
-            Spacer(Modifier.height(12.dp))
+            com.supplerhino.uppercask.ui.components.CaskSeal(size = 132.dp)
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = "UPPERCASK",
                 style = MaterialTheme.typography.displaySmall.copy(
-                    fontFamily = ArchivoBlack,
+                    fontFamily = Rye,
                     fontWeight = FontWeight.Normal,
-                    letterSpacing = (-0.5).sp,
+                    letterSpacing = 1.sp,
                 ),
-                color = paper,
+                color = c.onWood,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = "WHISKEY LEDGER",
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp),
-                color = sun,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = AlegreyaSans,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.4.sp,
+                ),
+                color = c.woodAccent,
             )
             Spacer(Modifier.height(26.dp))
             CircularProgressIndicator(
-                color = sun,
-                trackColor = paper.copy(alpha = 0.18f),
+                color = c.woodAccent,
+                trackColor = c.onWood.copy(alpha = 0.18f),
                 strokeWidth = 2.5.dp,
                 modifier = Modifier.size(22.dp),
             )

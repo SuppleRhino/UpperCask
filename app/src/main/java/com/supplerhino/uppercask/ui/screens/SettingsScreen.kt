@@ -52,6 +52,7 @@ import com.supplerhino.uppercask.data.SUPPORTED_CURRENCIES
 import com.supplerhino.uppercask.data.ThemeMode
 import com.supplerhino.uppercask.data.currencyName
 import com.supplerhino.uppercask.ui.components.BrandMark
+import com.supplerhino.uppercask.ui.components.LedgerPanel
 import com.supplerhino.uppercask.ui.components.ConfirmDialog
 import com.supplerhino.uppercask.ui.components.PosterTitle
 import com.supplerhino.uppercask.ui.components.PrimaryButton
@@ -60,7 +61,8 @@ import com.supplerhino.uppercask.ui.components.UpperCaskTextField
 import com.supplerhino.uppercask.ui.components.Rule
 import com.supplerhino.uppercask.ui.components.SecondaryButton
 import com.supplerhino.uppercask.ui.components.SectionLabel
-import com.supplerhino.uppercask.ui.theme.Archivo
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
+import com.supplerhino.uppercask.ui.theme.MrsSaintDelafield
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
 
 private const val APP_VERSION = "0.1.0"
@@ -123,8 +125,22 @@ fun SettingsScreen(
         // Profile
         // ---------------------------------------------------------------------
         item(key = "profile") {
-            Column {
+            LedgerPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 SettingsSection("Profile")
+                if (data.settings.tasterName.isNotBlank()) {
+                    Text(
+                        text = data.settings.tasterName,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontFamily = MrsSaintDelafield,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 38.sp,
+                            lineHeight = 40.sp,
+                        ),
+                        color = c.wax,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
                 UpperCaskTextField(
                     value = tasterName,
                     onValueChange = { if (it.length <= 80) tasterName = it },
@@ -149,7 +165,7 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = currency,
-                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = Archivo, fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlegreyaSans, fontWeight = FontWeight.Bold),
                                 color = c.ink,
                             )
                             Spacer(Modifier.width(8.dp))
@@ -185,7 +201,7 @@ fun SettingsScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.Check,
                                             contentDescription = "Selected",
-                                            tint = c.rust,
+                                            tint = c.wax,
                                             modifier = Modifier.size(18.dp),
                                         )
                                     }
@@ -209,13 +225,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            }
         }
 
         // ---------------------------------------------------------------------
         // Appearance
         // ---------------------------------------------------------------------
         item(key = "appearance") {
-            Column {
+            LedgerPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 SettingsSection("Appearance")
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -233,12 +251,13 @@ fun SettingsScreen(
                 Text(
                     text = when (data.settings.theme) {
                         ThemeMode.SYSTEM -> "Follows your phone."
-                        ThemeMode.LIGHT -> "Warm paper and slate ink."
-                        ThemeMode.DARK -> "Deep slate with warm shadows."
+                        ThemeMode.LIGHT -> "Honey oak staves with cream paper labels."
+                        ThemeMode.DARK -> "Charred oak staves with copper accents."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,
                 )
+            }
             }
         }
 
@@ -246,7 +265,8 @@ fun SettingsScreen(
         // Backup
         // ---------------------------------------------------------------------
         item(key = "backup") {
-            Column {
+            LedgerPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 SettingsSection("Backup")
                 Text(
                     text = "Logs and label photos travel together in one file. Save it here, then import it on the new phone.",
@@ -280,13 +300,15 @@ fun SettingsScreen(
                     color = c.inkMuted,
                 )
             }
+            }
         }
 
         // ---------------------------------------------------------------------
         // Start over
         // ---------------------------------------------------------------------
         item(key = "erase") {
-            Column {
+            LedgerPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 SettingsSection("Start over")
                 Text(
                     text = "Erase every log, note and label photo. Profile and appearance stay.",
@@ -302,18 +324,18 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Rounded.Delete,
                         contentDescription = null,
-                        tint = if (hasLibrary) c.rust else c.inkMuted,
+                        tint = if (hasLibrary) c.wax else c.inkMuted,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "ERASE LIBRARY",
                         style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = Archivo,
+                            fontFamily = AlegreyaSans,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
                         ),
-                        color = if (hasLibrary) c.rust else c.inkMuted,
+                        color = if (hasLibrary) c.wax else c.inkMuted,
                     )
                 }
                 if (!hasLibrary) {
@@ -324,19 +346,21 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
         }
 
         item(key = "footer") {
-            Column {
-                Rule(color = c.ink)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Rule(color = c.onWood.copy(alpha = 0.5f))
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = "UPPERCASK v$APP_VERSION  ·  LOCAL ONLY  ·  NO ACCOUNT  ·  NO CLOUD  ·  NO INTERNET PERMISSION",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Bold,
                         lineHeight = 18.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     ),
-                    color = c.inkMuted,
+                    color = c.onWood,
                 )
             }
         }

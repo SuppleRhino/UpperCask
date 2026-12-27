@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,11 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Liquor
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -38,7 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,13 +62,20 @@ import com.supplerhino.uppercask.ui.components.LedgerPanel
 import com.supplerhino.uppercask.ui.components.LogCtaButton
 import com.supplerhino.uppercask.ui.components.MiniIconButton
 import com.supplerhino.uppercask.ui.components.PosterTitle
-import com.supplerhino.uppercask.ui.components.RatingBadge
+import com.supplerhino.uppercask.ui.components.RatingSeal
+import com.supplerhino.uppercask.ui.components.Rule
+import com.supplerhino.uppercask.ui.components.ScoreSeal
+import com.supplerhino.uppercask.ui.components.SectionLabel
 import com.supplerhino.uppercask.ui.components.UpperCaskChip
 import com.supplerhino.uppercask.ui.components.UpperCaskTextField
 import com.supplerhino.uppercask.ui.components.WhiskeyImage
 import com.supplerhino.uppercask.ui.components.whiskyColourAt
-import com.supplerhino.uppercask.ui.theme.Archivo
+import com.supplerhino.uppercask.ui.theme.Alegreya
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
+import com.supplerhino.uppercask.ui.theme.GrandHotel
 import com.supplerhino.uppercask.ui.theme.LocalUpperCaskPalette
+import com.supplerhino.uppercask.ui.theme.AlegreyaSans
+import java.util.Locale
 
 @Composable
 fun ShelfScreen(
@@ -108,9 +118,11 @@ fun ShelfScreen(
         "No logs yet"
     } else {
         buildList {
-            add("${stats.logCount} log${if (stats.logCount == 1) "" else "s"}")
-            add("${stats.countryCount} countr${if (stats.countryCount == 1) "y" else "ies"}")
-            if (stats.favouriteCount > 0) add("${stats.favouriteCount} favourite${if (stats.favouriteCount == 1) "" else "s"}")
+            add(plural(stats.logCount, "log").uppercase(LocalLocale.current.platformLocale))
+            add(
+                if (stats.countryCount == 1) "1 COUNTRY" else "${stats.countryCount} COUNTRIES",
+            )
+            add(plural(stats.favouriteCount, "favourite").uppercase(LocalLocale.current.platformLocale))
         }.joinToString("  ·  ")
     }
 
@@ -125,8 +137,12 @@ fun ShelfScreen(
                     BrandMark(modifier = Modifier.weight(1f))
                     LogCtaButton(onClick = onLogWhiskey)
                 }
-                Spacer(Modifier.height(28.dp))
-                PosterTitle(title = "The shelf", meta = meta)
+                Spacer(Modifier.height(26.dp))
+                PosterTitle(
+                    title = "The Shelf",
+                    overline = "A private register of pours",
+                    meta = meta,
+                )
             }
         }
 
@@ -137,9 +153,8 @@ fun ShelfScreen(
         if (data.logs.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
-                    icon = Icons.Rounded.Liquor,
-                    title = "Shelf's empty",
-                    body = "Log a bottle from home or a dram from the bar. It takes about a minute.",
+                    title = "The shelf is waiting",
+                    body = "Log a bottle from home or a dram from the bar. Write down what you found in the glass.",
                     actionLabel = "Log your first whiskey",
                     actionIcon = Icons.Rounded.Add,
                     onAction = onLogWhiskey,
@@ -152,7 +167,7 @@ fun ShelfScreen(
                     onValueChange = { query = it },
                     label = "",
                     accessibilityLabel = "Search your shelf",
-                    placeholder = "Search brand, whiskey, flavour…",
+                    placeholder = "Search the ledger…",
                     leadingIcon = Icons.Rounded.Search,
                     trailingIcon = if (query.isNotEmpty()) {
                         {
@@ -179,19 +194,16 @@ fun ShelfScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(20.dp),
+                                .padding(22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(
-                                text = "NOTHING MATCHES",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = c.ink,
-                            )
-                            Spacer(Modifier.height(4.dp))
+                            SectionLabel(text = "Nothing matches", color = c.wax)
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 text = "Try another word or clear the filters.",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic),
                                 color = c.inkMuted,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
                             TextButton(
                                 onClick = {
@@ -201,12 +213,8 @@ fun ShelfScreen(
                             ) {
                                 Text(
                                     text = "CLEAR ALL",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontFamily = Archivo,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.8.sp,
-                                    ),
-                                    color = c.rust,
+                                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
+                                    color = c.wax,
                                 )
                             }
                         }
@@ -227,21 +235,26 @@ fun ShelfScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = 2.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = c.inkMuted,
+                    tint = c.woodAccent,
                     modifier = Modifier.size(12.dp),
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(7.dp))
                 Text(
                     text = "LOCAL ONLY · NOTHING LEAVES THIS PHONE",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
-                    color = c.inkMuted,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = AlegreyaSans,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 8.sp,
+                        letterSpacing = 1.5.sp,
+                    ),
+                    color = c.onWood,
                 )
             }
         }
@@ -249,102 +262,82 @@ fun ShelfScreen(
 }
 
 /**
- * A mid-century print-block masthead: big count on golden sun, average rating on teal,
- * and a strip of three paper cells underneath. It is also the empty-state picture, so
- * the layout does not jump when the first whiskey is logged.
+ * Label-style cabinet masthead: large Didone count on the left, a round brass average
+ * seal on the right and a three-cell ledger strip underneath, all on one parchment label.
  */
 @Composable
 private fun ShelfMasthead(stats: ShelfStats) {
     val c = LocalUpperCaskPalette.current
-    val topRating = stats.topPours.firstOrNull()?.rating
-    LedgerPanel(
-        modifier = Modifier.fillMaxWidth(),
-        background = c.sun,
-    ) {
+    val bestPour = stats.topPours.firstOrNull()?.rating
+    LedgerPanel(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Row(modifier = Modifier.fillMaxWidth().height(146.dp)) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "WHISKEYS LOGGED",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.onSun,
-                    )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 18.dp, top = 20.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    SectionLabel(text = "Whiskeys logged", color = c.wax)
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = stats.logCount.toString().padStart(2, '0'),
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 84.sp,
-                            lineHeight = 82.sp,
-                            letterSpacing = (-2.5).sp,
+                            fontFamily = Alegreya,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 88.sp,
+                            lineHeight = 84.sp,
+                            letterSpacing = (-1.8).sp,
                         ),
-                        color = c.onSun,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .fillMaxHeight()
-                        .background(c.ink),
-                )
-                Column(
-                    modifier = Modifier
-                        .width(122.dp)
-                        .fillMaxHeight()
-                        .background(c.teal)
-                        .padding(horizontal = 12.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    Text(
-                        text = "AVG SCORE",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.onTeal.copy(alpha = 0.78f),
+                        color = c.ink,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = formatScore(stats.averageRating),
-                        style = MaterialTheme.typography.displaySmall,
-                        color = c.onTeal,
-                    )
-                    Text(
-                        text = "/ 10",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.onTeal.copy(alpha = 0.78f),
+                        text = "collected & remembered",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = Alegreya,
+                            fontStyle = FontStyle.Italic,
+                            fontSize = 15.sp,
+                        ),
+                        color = c.inkMuted,
                     )
                 }
+                ScoreSeal(rating = stats.averageRating, label = "Avg score", size = 136.dp)
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(c.ink),
+            Rule(
+                color = c.brass.copy(alpha = 0.65f),
+                modifier = Modifier.padding(horizontal = 18.dp),
             )
-            Row(modifier = Modifier.fillMaxWidth().height(62.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 MastheadCell(
                     modifier = Modifier.weight(1f),
-                    label = "FAVOURITES",
+                    label = "Favourites",
                     value = stats.favouriteCount.toString(),
                 )
-                Box(modifier = Modifier.width(2.dp).fillMaxHeight().background(c.ink))
+                MastheadDivider()
                 MastheadCell(
                     modifier = Modifier.weight(1f),
-                    label = "COUNTRIES",
+                    label = "Countries",
                     value = stats.countryCount.toString(),
                 )
-                Box(modifier = Modifier.width(2.dp).fillMaxHeight().background(c.ink))
+                MastheadDivider()
                 MastheadCell(
                     modifier = Modifier.weight(1f),
-                    label = "BEST POUR",
-                    value = formatScore(topRating),
+                    label = "Best pour",
+                    value = formatScore(bestPour),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun MastheadDivider() {
+    val c = LocalUpperCaskPalette.current
+    Box(modifier = Modifier.width(1.dp).height(36.dp).background(c.brass.copy(alpha = 0.6f)))
 }
 
 @Composable
@@ -355,24 +348,19 @@ private fun MastheadCell(
 ) {
     val c = LocalUpperCaskPalette.current
     Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .background(c.panel)
-            .padding(horizontal = 10.dp),
+        modifier = modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.Start,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.3.sp),
-            color = c.inkMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-        )
-        Spacer(Modifier.height(2.dp))
+        SectionLabel(text = label, color = c.inkMuted)
+        Spacer(Modifier.height(3.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontFamily = Alegreya,
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                lineHeight = 27.sp,
+            ),
             color = c.ink,
             maxLines = 1,
         )
@@ -415,6 +403,10 @@ private fun FilterRow(
     }
 }
 
+/**
+ * Bottle card built like a miniature back label: a matted label photograph on the left,
+ * Didone bottle name, small-caps facts, an italic note or flavour line and a rating seal.
+ */
 @Composable
 private fun LogCard(
     log: WhiskeyLog,
@@ -423,22 +415,36 @@ private fun LogCard(
 ) {
     val c = LocalUpperCaskPalette.current
     LedgerPanel(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-            WhiskeyImage(
-                photoName = log.labelPhoto,
-                type = log.type,
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Matted label frame
+            Box(
                 modifier = Modifier
-                    .width(86.dp)
-                    .height(110.dp),
-                iconSize = 34.dp,
-                contentDescription = "Label photo of ${log.name}",
-            )
+                    .background(c.canvas, RoundedCornerShape(3.dp))
+                    .border(1.dp, c.brass, RoundedCornerShape(3.dp))
+                    .padding(4.dp),
+            ) {
+                WhiskeyImage(
+                    photoName = log.labelPhoto,
+                    type = log.type,
+                    modifier = Modifier.width(88.dp).height(112.dp),
+                    iconSize = 34.dp,
+                    contentDescription = "Label photo of ${log.name}",
+                )
+            }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         text = log.name,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = Alegreya,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 23.sp,
+                            lineHeight = 26.sp,
+                        ),
                         color = c.ink,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -449,10 +455,8 @@ private fun LogCard(
                         Icon(
                             imageVector = Icons.Rounded.Favorite,
                             contentDescription = "Favourite",
-                            tint = c.rust,
-                            modifier = Modifier
-                                .padding(top = 3.dp)
-                                .size(17.dp),
+                            tint = c.wax,
+                            modifier = Modifier.padding(top = 3.dp).size(17.dp),
                         )
                     }
                 }
@@ -468,48 +472,87 @@ private fun LogCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                // Two deliberate mono lines instead of one long wrapping metadata line.
+                Spacer(Modifier.height(7.dp))
                 val facts = listOfNotNull(
-                    log.type.label.uppercase(LocalLocale.current.platformLocale),
-                    formatAgeShort(log.ageYears).takeIf { it.isNotBlank() }?.uppercase(LocalLocale.current.platformLocale),
-                    formatAbvShort(log.abv).takeIf { it.isNotBlank() }?.uppercase(LocalLocale.current.platformLocale),
-                ).joinToString("  ·  ")
+                    log.type.label,
+                    formatAgeShort(log.ageYears).takeIf { it.isNotBlank() },
+                    formatAbvShort(log.abv).takeIf { it.isNotBlank() },
+                ).joinToString("  ·  ").uppercase(LocalLocale.current.platformLocale)
                 Text(
                     text = facts,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal, lineHeight = 16.sp),
-                    color = c.ink,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = AlegreyaSans,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 8.sp,
+                        letterSpacing = 1.1.sp,
+                        lineHeight = 12.sp,
+                    ),
+                    color = c.inkMuted,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 log.priceAmount?.let { price ->
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = "${formatMoney(price, currency)} ${log.priceMode.shortLabel}".uppercase(LocalLocale.current.platformLocale),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal, lineHeight = 16.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = AlegreyaSans,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 9.sp,
+                        ),
                         color = c.inkMuted,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
+                val quote = italicLinesFor(log)
+                if (quote.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = quote,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = GrandHotel,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 17.sp,
+                            lineHeight = 20.sp,
+                        ),
+                        color = c.wax,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RatingBadge(rating = log.rating)
-                    Spacer(Modifier.weight(1f))
                     val colour = log.colour
                     if (colour != null) {
                         Box(
                             modifier = Modifier
-                                .size(15.dp)
-                                .background(whiskyColourAt(colour))
-                                .border(1.5.dp, c.ink),
+                                .size(13.dp)
+                                .background(whiskyColourAt(colour), RoundedCornerShape(2.dp))
+                                .border(1.dp, c.ink, RoundedCornerShape(2.dp)),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = colourLabel(colour),
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                             color = c.inkMuted,
                         )
                     }
+                    Spacer(Modifier.weight(1f))
+                    RatingSeal(rating = log.rating, size = 50.dp)
                 }
             }
         }
     }
 }
+
+/** A short italic quote for the card: the taster's own note, or the first flavour tags. */
+private fun italicLinesFor(log: WhiskeyLog): String {
+    if (log.notes.isNotBlank()) {
+        val firstLine = log.notes.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+        return "“${firstLine.take(96)}${if (firstLine.length > 96) "…" else ""}”"
+    }
+    val tags = (log.flavourTags.ifEmpty { log.noseTags }).take(3)
+    if (tags.isEmpty()) return ""
+    return "“${tags.joinToString(", ")}.”"
+}
+
+private fun plural(count: Int, noun: String): String = "$count $noun${if (count == 1) "" else "s"}"
